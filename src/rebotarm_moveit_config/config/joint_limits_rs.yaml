@@ -1,44 +1,62 @@
 default_velocity_scaling_factor: 0.2
 default_acceleration_scaling_factor: 0.2
 
+# max_jerk [rad/s^3] is a first guess, chosen for smooth rather than fast motion. Lower = softer
+# acceleration ramps. Only Ruckig uses it.
 joint_limits:
   joint1:
     has_velocity_limits: true
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
+    has_jerk_limits: true
+    max_jerk: 1.0
   joint2:
     has_velocity_limits: true
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
+    has_jerk_limits: true
+    max_jerk: 1.0
   joint3:
     has_velocity_limits: true
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
+    has_jerk_limits: true
+    max_jerk: 1.0
   joint4:
     has_velocity_limits: true
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
+    has_jerk_limits: true
+    max_jerk: 1.0
   joint5:
     has_velocity_limits: true
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
+    has_jerk_limits: true
+    max_jerk: 1.0
   joint6:
     has_velocity_limits: true
     max_velocity: 1.0
     has_acceleration_limits: true
     max_acceleration: 1.0
+    has_jerk_limits: true
+    max_jerk: 1.0
   gripper_joint1:
     has_velocity_limits: true
     max_velocity: 0.2
     has_acceleration_limits: true
     max_acceleration: 0.5
+    has_jerk_limits: true
+    max_jerk: 1.0
   gripper_joint2:
     has_velocity_limits: true
     max_velocity: 0.2
     has_acceleration_limits: true
     max_acceleration: 0.5
+    has_jerk_limits: true
+    max_jerk: 1.0
