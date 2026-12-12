@@ -1,12 +1,19 @@
-"""Smoke test: plan the same goals with OMPL and Pilz through move_group (plan only, no execution).
+"""Smoke test: plan the same goals with each planner through move_group (plan only, no execution).
 
 Run while demo.launch.py (or hardware.launch.py) is up:
-    ros2 run rebotarm_moveit_demos planner_smoke_test
+    ros2 run rebotarm_moveit_demos planner_smoke_test                  # all planners, all goals
+    ros2 run rebotarm_moveit_demos planner_smoke_test RRTConnect PTP   # only these planners
+    ros2 run rebotarm_moveit_demos planner_smoke_test STOMP --goal small
+    ros2 run rebotarm_moveit_demos planner_smoke_test --list           # show the planner names
+Planner names are the planner_id values in PLANNERS; case does not matter.
 """
 
+import argparse
 import math
+import sys
 
 import rclpy
+from rclpy.utilities import remove_ros_args
 from moveit_msgs.msg import Constraints, JointConstraint, MotionPlanRequest, PositionConstraint, OrientationConstraint
 from moveit_msgs.srv import GetMotionPlan, GetPositionFK
 from rclpy.node import Node
@@ -142,7 +149,30 @@ class SmokeTest(Node):
         return self.call(self.plan_cli, req).motion_plan_response
 
 
+def parse_args(argv):
+    by_name = {planner.lower(): (pipeline, planner) for pipeline, planner in PLANNERS}
+    parser = argparse.ArgumentParser(
+        prog="planner_smoke_test", description="Plan (without executing) the test goals with the chosen planners."
+    )
+    parser.add_argument("planners", nargs="*", metavar="PLANNER", help="planner_id(s) to test; default: all")
+    parser.add_argument("--goal", choices=list(GOALS), action="append", help="test only this goal (repeatable)")
+    parser.add_argument("--list", action="store_true", help="list the available planners and exit")
+    args = parser.parse_args(argv)
+    if args.list:
+        for pipeline, planner in PLANNERS:
+            print(f"{planner:<22} pipeline {pipeline}")
+        raise SystemExit(0)
+    unknown = [name for name in args.planners if name.lower() not in by_name]
+    if unknown:
+        parser.error(f"unknown planner(s): {', '.join(unknown)}. Available: {', '.join(p for _, p in PLANNERS)}")
+    planners = [by_name[name.lower()] for name in args.planners] or PLANNERS
+    goals = {name: GOALS[name] for name in (args.goal or GOALS)}
+    return planners, goals
+
+
 def main():
+    # Strip ROS arguments (--ros-args ...) before parsing our own.
+    planners, goals = parse_args(remove_ros_args(sys.argv)[1:])
     rclpy.init()
     node = SmokeTest()
     print(
@@ -150,9 +180,9 @@ def main():
         f"{'path_rad':>8} {'jerk_max':>9} {'tcp_err_mm':>10}"
     )
     failures = 0
-    for goal_name, values in GOALS.items():
+    for goal_name, values in goals.items():
         target_pose = node.fk(values)
-        for pipeline, planner in PLANNERS:
+        for pipeline, planner in planners:
             goal = pose_goal(target_pose) if planner == "LIN" else joint_goal(values)
             res = node.plan(pipeline, planner, goal)
             ok = res.error_code.val == 1
