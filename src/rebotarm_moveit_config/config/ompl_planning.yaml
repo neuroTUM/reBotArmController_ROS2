@@ -9,12 +9,52 @@ request_adapters:
 
 response_adapters:
   - default_planning_response_adapters/AddTimeOptimalParameterization
+  # Ruckig runs after TOTG: it keeps the waypoints but limits jerk, so acceleration ramps
+  # up and down instead of jumping. Jerk limits are in joint_limits*.yaml.
+  - default_planning_response_adapters/AddRuckigTrajectorySmoothing
   - default_planning_response_adapters/ValidateSolution
   - default_planning_response_adapters/DisplayMotionPath
 
 arm:
   default_planner_config: RRTConnect
+  # Selectable via planner_id. The settings of each one come from MoveIt's ompl_defaults.yaml.
+  # RRTstar and PRMstar are optimizing planners: they keep improving the path until
+  # allowed_planning_time is used up, so their planning time is always the full budget.
   planner_configs:
     - RRTConnect
+    - RRTstar
+    - PRMstar
+    - BiTRRT
+    - AnytimePathShortening
   projection_evaluator: joints(joint1,joint2)
   longest_valid_segment_fraction: 0.005
+
+# Overrides for MoveIt's ompl_defaults.yaml. Every planner listed under arm.planner_configs needs
+# an entry here once this block exists, because the defaults are then no longer loaded.
+planner_configs:
+  RRTConnect:
+    type: geometric::RRTConnect
+    range: 0.0
+  RRTstar:
+    type: geometric::RRTstar
+    range: 0.0
+    goal_bias: 0.05
+    delay_collision_checking: 1
+  PRMstar:
+    type: geometric::PRMstar
+  BiTRRT:
+    type: geometric::BiTRRT
+    range: 0.0
+    temp_change_factor: 0.1
+    init_temperature: 100
+    frountier_threshold: 0.0
+    frountier_node_ratio: 0.1
+    cost_threshold: 1e300
+  AnytimePathShortening:
+    type: geometric::AnytimePathShortening
+    shortcut: 1
+    hybridize: 1
+    max_hybrid_paths: 24
+    num_planners: 4
+    # The default "" fails in OMPL with "Unknown planner name". Name the planners explicitly.
+    planners: "RRTConnect,RRTConnect,BiTRRT,BiTRRT"

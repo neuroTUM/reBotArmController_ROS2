@@ -24,6 +24,7 @@ setup(
         "console_scripts": [
             "pick_place = rebotarm_moveit_demos.pick_place:main",
             "draw_square = rebotarm_moveit_demos.draw_square:main",
+            "planner_smoke_test = rebotarm_moveit_demos.planner_smoke_test:main",
         ],
     },
 )

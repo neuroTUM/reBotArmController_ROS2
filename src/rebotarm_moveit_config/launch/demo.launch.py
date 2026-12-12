@@ -98,7 +98,10 @@ def _launch_setup(context, *args, **kwargs):
             publish_robot_description=True,
             publish_robot_description_semantic=True,
         )
-        .planning_pipelines(pipelines=["ompl"])
+        .planning_pipelines(
+            default_planning_pipeline="ompl",
+            pipelines=["ompl", "pilz_industrial_motion_planner", "chomp", "stomp"],
+        )
         .to_moveit_configs()
     )
     moveit_config = apply_rviz_urdf_compat(moveit_config)
