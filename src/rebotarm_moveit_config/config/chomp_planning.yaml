@@ -1,4 +1,4 @@
-# Copied from moveit_configs_utils/default_configs; the only change is AddRuckigTrajectorySmoothing.
+# Copied from moveit_configs_utils/default_configs; the only change is SmoothStartStop.
 planning_plugins:
   - chomp_interface/CHOMPPlanner
 enable_failure_recovery: true
@@ -10,9 +10,11 @@ request_adapters:
   - default_planning_request_adapters/CheckStartStateCollision
 response_adapters:
   - default_planning_response_adapters/AddTimeOptimalParameterization
-  # Ruckig runs after TOTG: it keeps the waypoints but limits jerk, so acceleration ramps
-  # up and down instead of jumping. Jerk limits are in joint_limits*.yaml.
-  - default_planning_response_adapters/AddRuckigTrajectorySmoothing
+  # SmoothStartStop (package neuromotion_smoothing) retimes TOTG's path with a minimum-jerk
+  # profile: soft start and stop, within the velocity, acceleration and jerk limits of
+  # joint_limits*.yaml. It replaces MoveIt's Ruckig step, which only adjusts segment durations
+  # and keeps TOTG's acceleration jumps at the start and the end.
+  - neuromotion_smoothing/SmoothStartStop
   - default_planning_response_adapters/ValidateSolution
   - default_planning_response_adapters/DisplayMotionPath
 

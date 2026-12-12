@@ -2,7 +2,7 @@ default_velocity_scaling_factor: 0.2
 default_acceleration_scaling_factor: 0.2
 
 # max_jerk [rad/s^3] is a first guess, chosen for smooth rather than fast motion. Lower = softer
-# acceleration ramps. Only Ruckig uses it.
+# acceleration ramps. Used by SmoothStartStop (package neuromotion_smoothing).
 joint_limits:
   joint1:
     has_velocity_limits: true
