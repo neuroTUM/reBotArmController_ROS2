@@ -28,6 +28,8 @@ arm:
     - PRMstar
     - BiTRRT
     - AnytimePathShortening
+    - LazyPRM
+    - LazyPRMstar
   projection_evaluator: joints(joint1,joint2)
   longest_valid_segment_fraction: 0.005
 
@@ -52,6 +54,17 @@ planner_configs:
     frountier_threshold: 0.0
     frountier_node_ratio: 0.1
     cost_threshold: 1e300
+  # Multi-query: MoveIt keeps the roadmap between requests. For the Lazy variants it resets the
+  # validity flags of all nodes and edges before every request, so a changed scene is re-checked
+  # (moveit2 2.12 ModelBasedPlanningContext::clear). Do not enable this for PRM/PRMstar: MoveIt
+  # assumes a static environment for them.
+  LazyPRM:
+    type: geometric::LazyPRM
+    range: 0.0
+    multi_query_planning_enabled: 1  # must be 1, not true: MoveIt parses it with boost::lexical_cast<bool>
+  LazyPRMstar:
+    type: geometric::LazyPRMstar
+    multi_query_planning_enabled: 1  # must be 1, not true: MoveIt parses it with boost::lexical_cast<bool>
   AnytimePathShortening:
     type: geometric::AnytimePathShortening
     shortcut: 1
